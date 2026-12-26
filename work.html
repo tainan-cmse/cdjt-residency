@@ -16,10 +16,11 @@ button{font:inherit;font-weight:600;padding:11px 20px;border:0;border-radius:6px
 @page{size:A4;margin:24mm 22mm 20mm}@media print{body{background:#fff}main{display:none}#doc{padding:0;margin:0;max-width:none}.pb{break-before:page}}
 
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.it{display:block;width:100%;text-align:left;background:#fffdf9;color:#2b2622;border:1px solid #d9d1c3;margin-top:10px;font-weight:400}.it b{display:block;color:#7a2a1e}.nt{border-top:1px solid #d9d1c3;padding:10px 0}.nt:first-child{border:0}.nt p{margin:0;overflow-wrap:anywhere}.ck{display:flex;gap:8px;align-items:center}.ck input{width:auto;margin:0}
+#doc.blank .v:is([data-k=unit],[data-k=content],[data-k=bn],[data-k=bb],[data-k=bs],[data-k=ba]):empty::before{content:"＿＿＿＿＿＿＿＿＿＿＿＿"}#doc.blank .s .v:is([data-k=unit],[data-k=rep],[data-k=tel],[data-k=addr]):empty::before,#doc.blank td .v.v:is([data-k]):empty::before{content:""}
 </style></head><body><main>
 <div class="top"><h1>進駐備忘錄工作區</h1></div>
 <form id="lg"><fieldset><legend>登入</legend><label>工作區密碼<input type="password" id="pw" autocomplete="current-password" required></label><div class="row"><button>進入</button></div></fieldset></form>
-<section id="ls" hidden><div class="bar"><button type="button" class="alt" id="re">重新整理</button><label class="ck" style="margin:0"><input type="checkbox" id="sd">顯示註記刪除的</label></div><div id="li"></div></section>
+<section id="ls" hidden><div class="bar"><button type="button" class="alt" id="re">重新整理</button><button type="button" class="alt" id="bl">空白備忘錄</button><label class="ck" style="margin:0"><input type="checkbox" id="sd">顯示註記刪除的</label></div><div id="li"></div></section>
 <section id="ed" hidden><div class="bar"><button type="button" class="alt" id="bk">回清單</button><label style="margin:0">狀態 <select id="st" style="width:auto"></select></label></div>
 <fieldset style="margin-top:16px"><legend>討論註記</legend><div id="nl"></div><p style="margin:10px 0 0;color:#5d554d">談定後按「修改條文」改預覽裡的文字。這裡的回覆只有工作區看得到，請另外告訴乙方。</p></fieldset>
 <form id="f"><fieldset><legend>乙方資料</legend>
@@ -34,6 +35,7 @@ button{font:inherit;font-weight:600;padding:11px 20px;border:0;border-radius:6px
 <label>匯款戶名<input name="bn"></label><label>銀行名稱<input name="bb"></label><label>分行名稱<input name="bs"></label><label>帳號<input name="ba"></label>
 <label class="ck"><input type="checkbox" id="kb">儲存時記住這組帳號，下一份自動帶入</label></fieldset></form>
 <p class="err" id="warn" role="status"></p><div class="row"><button type="button" id="sv">儲存</button><button type="button" class="alt" id="ce" aria-pressed="false">修改條文</button><button type="button" class="alt" id="pdf">存成 PDF</button><button type="button" class="alt" id="rs">條文還原成範本</button></div><p style="color:#5d554d">存 PDF 時，目的地選「另存為 PDF」，並取消「頁首及頁尾」。</p></section>
+<section id="bs" hidden><div class="bar"><button type="button" class="alt" id="bb">回清單</button><button type="button" id="bp">存成 PDF</button></div><p style="color:#5d554d">空白版可以先傳給進駐單位看條文。存 PDF 時，目的地選「另存為 PDF」，並取消「頁首及頁尾」。</p></section>
 <p class="err" id="msg" role="status"></p></main><article id="doc" hidden></article><script>
 const API='https://script.google.com/macros/s/AKfycbzO1HpYCqT29xoyFdQbIMEGF9OoRly04WoycrjjsPWM39WC-SqSEemnavpqgQuIO5oF/exec',$=i=>document.getElementById(i),F=$('f').elements,BK=['bn','bb','bs','ba'];let PW='',CT='',MP='',CUR=null,DIRTY=false,LIST=[];
 const say=(t,g)=>{$('msg').textContent=t||'';$('msg').style.color=g?'#2d6a3e':'#a11'};
@@ -54,6 +56,8 @@ put(r.html||CT);draw();$('ls').hidden=true;$('ed').hidden=$('doc').hidden=false;
 function stopEdit(){if($('doc').contentEditable==='true')$('ce').click()}
 $('lg').onsubmit=e=>{e.preventDefault();if(!API&&location.protocol!=='file:')return say('收件程式還沒接上，工作區暫時不能使用。');run(e.submitter||$('lg').querySelector('button'),async()=>{PW=$('pw').value;const r=await api('login');CT=r.contract;MP=r.map;LIST=r.list;$('st').replaceChildren(...r.status.map(s=>new Option(s)));$('pw').value='';$('lg').hidden=true;$('ls').hidden=false;showList();say('')})};
 $('re').onclick=()=>run($('re'),async()=>{LIST=(await api('login')).list;showList();say('')});$('sd').onchange=showList;
+$('bl').onclick=()=>{put(CT);const d={fee:'3000',feeY:'36000',feeH:'18000'};document.querySelectorAll('#doc .v').forEach(e=>{e.textContent=d[e.dataset.k]||''});$('doc').classList.add('blank');document.title='合作備忘錄_空白';$('ls').hidden=true;$('bs').hidden=$('doc').hidden=false;say('');scrollTo(0,0)};
+$('bb').onclick=()=>{$('doc').classList.remove('blank');$('bs').hidden=$('doc').hidden=true;$('ls').hidden=false;document.title='進駐備忘錄工作區'};$('bp').onclick=()=>print();
 $('bk').onclick=()=>{if(DIRTY&&!confirm('還沒儲存，確定離開？'))return;stopEdit();DIRTY=false;$('ed').hidden=$('doc').hidden=true;$('ls').hidden=false;document.title='進駐備忘錄工作區';showList();say('')};
 $('sv').onclick=()=>run($('sv'),async()=>{stopEdit();draw();const d=vals(),r=await api('save',{data:{id:CUR.id,stamp:CUR.stamp,status:$('st').value,b:{...d,notes:notes()},a:d,html:html(),keepBank:$('kb').checked}});CUR.stamp=r.stamp;LIST=r.list;DIRTY=false;say('已儲存',1)});
 $('ce').onclick=()=>{const o=$('doc').contentEditable!=='true';$('doc').contentEditable=o;$('ce').setAttribute('aria-pressed',o);$('ce').textContent=o?'完成修改':'修改條文';if(o)$('doc').focus()};
