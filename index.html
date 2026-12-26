@@ -8,7 +8,7 @@ button{font:inherit;font-weight:600;padding:11px 20px;border:0;border-radius:6px
 .note{border-top:1px solid #d9d1c3;margin-top:14px;padding-top:10px}.note button{padding:6px 14px;margin-top:6px}#doc[contenteditable=true]{outline:3px solid #d9a441}
 #doc td .v:empty::before{content:""}
 </style></head><body><main>
-<div class="top"><h1>陳德聚堂進駐合作備忘錄填寫單</h1><p>請進駐單位（乙方）填寫。填完後按「產生回傳內容」，複製後用 LINE 傳給陳德聚堂，由我們製作正式備忘錄給您確認、簽名。</p></div>
+<div class="top"><h1>陳德聚堂進駐合作備忘錄填寫單</h1><p>請進駐單位（乙方）填寫。填完後按「送出」，陳德聚堂會跟您討論，再製作正式備忘錄給您確認、簽名。資料只用於辦理進駐。</p></div>
 <form id="f" novalidate>
 <fieldset><legend>進駐單位</legend>
 <label>單位／團隊名稱<input name="unit" required maxlength="60"></label>
@@ -23,17 +23,18 @@ button{font:inherit;font-weight:600;padding:11px 20px;border:0;border-radius:6px
 <label>聯絡人<input name="contact" required maxlength="30"></label><label>聯絡電話<input name="ctel" required maxlength="30" inputmode="tel"></label>
 <label>電子郵件<input name="mail" type="email" maxlength="80" autocomplete="email"></label><label>員工／團隊人數<input name="people" maxlength="20"></label><label>網站或社群 <small>沒有可空白</small><input name="web" maxlength="120"></label></fieldset>
 <fieldset><legend>想修正或討論的地方</legend><p style="margin:0">請對照我們傳給您的備忘錄 PDF。沒有可空白。寫在這裡的內容會先由雙方討論，談定後才修改條文。</p><div id="notes"></div><div class="row"><button type="button" class="alt" id="add">新增一項</button></div></fieldset>
-<p class="err" id="err" role="alert"></p><button>產生回傳內容</button></form>
-<fieldset id="done" hidden style="margin-top:22px"><legend>請傳給陳德聚堂</legend><p style="margin:0">複製下面全部文字，用 LINE 傳給我們。這個網頁不會自動送出，也不會儲存您的資料。</p>
+<p class="err" id="err" role="alert"></p><button id="go">送出</button></form>
+<fieldset id="sent" hidden style="margin-top:22px"><legend>已送出</legend><p style="margin:0">我們收到了，會再跟您聯絡。要更正請直接跟我們說，不用重填。</p></fieldset>
+<fieldset id="done" hidden style="margin-top:22px"><legend>請傳給陳德聚堂</legend><p style="margin:0">剛才沒有送出成功。請複製下面全部文字，改用 LINE 傳給我們。</p>
 <textarea id="out" rows="10" readonly aria-label="回傳內容"></textarea><div class="row"><button type="button" id="cp">複製全部</button></div><p class="err" id="ok" role="status" style="color:#2d6a3e"></p></fieldset>
 </main><script>
-const $=i=>document.getElementById(i),F=$('f');
+const API='https://script.google.com/macros/s/AKfycbzO1HpYCqT29xoyFdQbIMEGF9OoRly04WoycrjjsPWM39WC-SqSEemnavpqgQuIO5oF/exec',$=i=>document.getElementById(i),F=$('f');
 const sum=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return h.toString(36)};
 const enc=o=>{const b=btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o))));return'【CDJT|'+b+'|'+sum(b)+'】'};
 const CL=['第一條 期間與費用','第二條 進駐內容','第三條 活化執行項目','第四條 空間使用','第五條 點交點收','第六條 權利與義務','第七條 場地使用','第八條 管理原則','第九條 智慧財產權','第十條 合約終止','第十一條 合作展延','第十二條 管轄','第十三條 範圍與修改','附件','其他'];
 $('add').onclick=()=>{const w=document.createElement('div');w.className='note';const s=document.createElement('select');s.setAttribute('aria-label','條文');for(const c of CL)s.append(new Option(c));const t=document.createElement('textarea');t.rows=2;t.maxLength=300;t.placeholder='想怎麼調整、原因';t.setAttribute('aria-label','修正或註記內容');const b=document.createElement('button');b.type='button';b.className='alt';b.textContent='移除這項';b.onclick=()=>{w.remove();$('done').hidden=true};w.append(s,t,b);$('notes').append(w);s.focus();$('done').hidden=true};
 F.addEventListener('input',()=>{$('done').hidden=true});
-F.addEventListener('submit',e=>{e.preventDefault();const d={};let bad=[];
+F.addEventListener('submit',async e=>{e.preventDefault();const d={};let bad=[];
 for(const i of F.elements){if(!i.name)continue;i.value=i.value.trim();d[i.name]=i.value;let x=i.required&&!i.value;
 if(/^[se]y$/.test(i.name))x=!/^1\d\d$/.test(i.value);if(/^[se]m$/.test(i.name))x=!(/^\d{1,2}$/.test(i.value)&&+i.value>=1&&+i.value<=12);if(i.type=='email')x=!i.checkValidity();
 i.classList.toggle('bad',x);i.setAttribute('aria-invalid',x);if(x)bad.push(i)}
@@ -42,6 +43,7 @@ if(+d.ey*12+ +d.em<=+d.sy*12+ +d.sm){$('err').textContent='結束年月要晚於
 $('err').textContent='';
 d.notes=[...document.querySelectorAll('.note')].map(w=>[w.querySelector('select').value,w.querySelector('textarea').value.trim()]).filter(n=>n[1]);
 $('out').value=`陳德聚堂進駐備忘錄填寫資料\n單位：${d.unit}\n代表人：${d.rep}\n期間：民國${d.sy}年${d.sm}月至${d.ey}年${d.em}月\n進駐內容：${d.content}\n空間：${d.space||'由陳德聚堂確認'}\n聯絡人：${d.contact} ${d.ctel}${d.notes.length?'\n想討論的地方：'+d.notes.map((n,i)=>`\n${i+1}. ${n[0]}：${n[1]}`).join(''):''}\n（以下是資料碼，請一起傳，不要更改）\n${enc(d)}`;
+$('go').disabled=true;$('go').textContent='送出中…';let ok=false,er='';try{const r=await(await fetch(API,{method:'POST',body:JSON.stringify({action:'submit',data:d})})).json();ok=r.ok;er=r.err||''}catch(_){}$('go').disabled=false;$('go').textContent='送出';if(ok){F.hidden=true;$('sent').hidden=false;$('sent').scrollIntoView();return}$('err').textContent=er;
 $('done').hidden=false;$('done').scrollIntoView({behavior:'smooth'})});
 $('cp').onclick=async()=>{try{await navigator.clipboard.writeText($('out').value)}catch(_){$('out').select();document.execCommand('copy')}$('ok').textContent='已複製，請貼到 LINE 傳給陳德聚堂。'};
 </script></body></html>

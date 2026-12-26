@@ -35,7 +35,7 @@ button{font:inherit;font-weight:600;padding:11px 20px;border:0;border-radius:6px
 <label class="ck"><input type="checkbox" id="kb">儲存時記住這組帳號，下一份自動帶入</label></fieldset></form>
 <p class="err" id="warn" role="status"></p><div class="row"><button type="button" id="sv">儲存</button><button type="button" class="alt" id="ce" aria-pressed="false">修改條文</button><button type="button" class="alt" id="pdf">存成 PDF</button><button type="button" class="alt" id="rs">條文還原成範本</button></div><p style="color:#5d554d">存 PDF 時，目的地選「另存為 PDF」，並取消「頁首及頁尾」。</p></section>
 <p class="err" id="msg" role="status"></p></main><article id="doc" hidden></article><script>
-const API='',$=i=>document.getElementById(i),F=$('f').elements,BK=['bn','bb','bs','ba'];let PW='',CT='',MP='',CUR=null,DIRTY=false,LIST=[];
+const API='https://script.google.com/macros/s/AKfycbzO1HpYCqT29xoyFdQbIMEGF9OoRly04WoycrjjsPWM39WC-SqSEemnavpqgQuIO5oF/exec',$=i=>document.getElementById(i),F=$('f').elements,BK=['bn','bb','bs','ba'];let PW='',CT='',MP='',CUR=null,DIRTY=false,LIST=[];
 const say=(t,g)=>{$('msg').textContent=t||'';$('msg').style.color=g?'#2d6a3e':'#a11'};
 async function api(action,x){let r,j;try{r=await fetch(API,{method:'POST',body:JSON.stringify({action,pw:PW,...x})});j=await r.json()}catch(_){throw Error('連不上收件程式，請稍後再試。')}if(!j.ok)throw Error(j.err||'沒有成功');return j}
 async function run(b,f){b.disabled=true;say('處理中…',1);try{await f()}catch(e){say(e.message)}finally{b.disabled=false}}
